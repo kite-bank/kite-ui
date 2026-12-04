@@ -124,7 +124,7 @@ export const tokens = {
   }
 } as const
 
-/** Сирі значення для canvas, MapLibre, графіків і Flutter. */
+/** Сирі значення для canvas, MapLibre і графіків. */
 export const raw = {
   "palette": {
     "coral": {

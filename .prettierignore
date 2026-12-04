@@ -1,5 +1,4 @@
 src/styles/tokens.css
 src/styles/theme.css
 src/tokens/tokens.generated.ts
-tokens/dart/
 dist/

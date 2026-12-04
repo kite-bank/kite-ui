@@ -11,7 +11,7 @@ updates:
       tooling:
         patterns: ['vite', 'vitest', 'eslint*', '@vitejs/*', 'typescript', 'prettier']
     ignore:
-      # Як у template-vue-app: typescript-eslint поки не підтримує TypeScript 7.
+      # typescript-eslint поки не підтримує TypeScript 7.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
