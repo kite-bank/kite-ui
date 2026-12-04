@@ -1,4 +1,4 @@
-// Генератор токенів: tokens/*.json → CSS-змінні, тема Tailwind, TS і Dart-пакет kite_tokens.
+// Генератор токенів: tokens/*.json → CSS-змінні, тема Tailwind, і TS.
 // Запуск: node scripts/build-tokens.ts (Node ≥ 24 знімає типи сам).
 /* eslint-disable @typescript-eslint/no-explicit-any -- генератор читає довільний JSON токенів */
 // Перевірка в CI: node scripts/build-tokens.ts --check — падає, якщо згенероване застаріло.
@@ -13,7 +13,6 @@ const read = (p: string): any => JSON.parse(readFileSync(resolve(root, p), 'utf8
 const primitives = read('tokens/primitives.json')
 const semantic = read('tokens/semantic.json')
 const base = read('tokens/base.json')
-const version: string = read('package.json').version
 
 const HEADER = 'Згенеровано scripts/build-tokens.ts з tokens/*.json. Не редагувати руками.'
 const rem = (px: number): string => (px === 0 ? '0' : `${px / 16}rem`)
@@ -204,7 +203,7 @@ const tsOut = `// ${HEADER}
 /** Токени як CSS-змінні: підходять для style-атрибутів і бібліотек, що приймають CSS-значення. */
 export const tokens = ${JSON.stringify(tsTokens, null, 2)} as const
 
-/** Сирі значення для canvas, MapLibre, графіків і Flutter. */
+/** Сирі значення для canvas, MapLibre і графіків. */
 export const raw = ${JSON.stringify(tsRaw, null, 2)} as const
 
 /** Назви з теми Tailwind — для tailwind-merge, щоб k:text-h1 не плутався з кольором тексту. */
@@ -225,107 +224,11 @@ export type SemanticColor = keyof typeof tokens.color
 export type ThemeName = 'light' | 'dark'
 `
 
-// ---------- Dart (Flutter) ----------
-function dartColor(v: string): string {
-  if (v === 'transparent') return 'Color(0x00000000)'
-  const hex = /^#([0-9a-f]{6})$/i.exec(v)
-  if (hex) return `Color(0xFF${hex[1]!.toUpperCase()})`
-  const rgb = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(v)
-  if (rgb) {
-    const a = Math.round(Number(rgb[4]) * 255)
-    const h = (n: number) => n.toString(16).padStart(2, '0').toUpperCase()
-    return `Color(0x${h(a)}${h(+rgb[1]!)}${h(+rgb[2]!)}${h(+rgb[3]!)})`
-  }
-  throw new Error(`Не можу перетворити колір для Dart: ${v}`)
-}
-const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
-function dartScheme(name: string, theme: Theme): string {
-  const c = semanticColor(theme)
-  return `  static const ${name} = KiteColorScheme(\n${Object.entries(c)
-    .map(([k, v]) => `    ${camel(k)}: ${dartColor(v)},`)
-    .join('\n')}\n  );`
-}
-const colorKeys = Object.keys(semantic.color)
-const dartOut = `// ${HEADER}
-// Ті самі токени для kite-mobile (5.2): Flutter-пакет kite_tokens, git-залежність за тегом kite-ui.
-// ignore_for_file: public_member_api_docs
-
-import 'package:flutter/painting.dart';
-
-abstract final class KitePalette {
-${Object.entries(palette)
-  .flatMap(([g, e]) =>
-    typeof e === 'string'
-      ? [`  static const ${camel(g)} = ${dartColor(e)};`]
-      : Object.entries(e).map(([s, hex]) => `  static const ${camel(g)}${s} = ${dartColor(hex)};`),
-  )
-  .join('\n')}
-}
-
-final class KiteColorScheme {
-  const KiteColorScheme({
-${colorKeys.map((k) => `    required this.${camel(k)},`).join('\n')}
-  });
-
-${colorKeys.map((k) => `  final Color ${camel(k)};`).join('\n')}
-
-${dartScheme('light', 'light')}
-
-${dartScheme('dark', 'dark')}
-}
-
-abstract final class KiteRadius {
-${Object.entries(base.radius as Record<string, number>)
-  .map(([k, v]) => `  static const double ${camel(k)} = ${v === 9999 ? '999' : v};`)
-  .join('\n')}
-}
-
-abstract final class KiteSpace {
-  static const double unit = ${base.space.unit};
-  static double of(int n) => unit * n;
-}
-
-abstract final class KiteDuration {
-${Object.entries(base.duration as Record<string, number>)
-  .map(([k, v]) => `  static const ${camel(k)} = Duration(milliseconds: ${v});`)
-  .join('\n')}
-}
-
-abstract final class KiteText {
-${Object.entries(base.text as Record<string, any>)
-  .map(
-    ([k, t]) =>
-      `  static const ${camel(k)} = TextStyle(fontFamily: '${t.font === 'display' ? 'Unbounded' : t.font === 'mono' ? 'JetBrains Mono' : 'Manrope'}', fontSize: ${t.size}, height: ${+(t.line / t.size).toFixed(4)}, fontWeight: FontWeight.w${t.weight}${t.tracking !== '0' ? `, letterSpacing: ${+(parseFloat(t.tracking) * t.size).toFixed(2)}` : ''});`,
-  )
-  .join('\n')}
-}
-`
-
-// Версія Dart-пакета = версія @kite-post/ui, тож тег vX.Y.Z однаково читається з обох боків.
-// publish_to: none — пакет живе лише в git, на pub.dev його не публікуємо (як kite_contracts).
-const pubspecOut = `# ${HEADER}
-name: kite_tokens
-description: Дизайн-токени Kite для Flutter (kite-mobile), згенеровані з kite-ui.
-version: ${version}
-repository: https://github.com/kite-post/kite-ui
-publish_to: none
-
-environment:
-  sdk: ^3.0.0
-  flutter: '>=3.10.0'
-
-dependencies:
-  flutter:
-    sdk: flutter
-`
-
 // ---------- запис ----------
 const outputs: Record<string, string> = {
   'src/styles/tokens.css': tokensCss,
   'src/styles/theme.css': themeCss,
   'src/tokens/tokens.generated.ts': tsOut,
-  'tokens/dart/lib/kite_tokens.dart': dartOut,
-  'tokens/dart/pubspec.yaml': pubspecOut,
 }
 
 const check = process.argv.includes('--check')

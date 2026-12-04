@@ -18,8 +18,8 @@ import type { Component } from 'vue'
 import type { BadgeTone } from '../badge/variants'
 
 /**
- * Стани місця (документація 7.1). Збігається з ShipmentStatus з @kite-post/contracts;
- * кіт не залежить від contracts, щоб не тягнути його в застосунки без API.
+ * Стани місця (документація 7.1). Має збігатися зі статусами відправлення в API бекенду;
+ * кіт не залежить від клієнта API, щоб ставитися в будь-який застосунок.
  */
 export type ParcelStatus =
   | 'DRAFT'
