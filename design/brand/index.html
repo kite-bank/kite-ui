@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Kite Bank — логотип</title>
+<link rel="icon" type="image/svg+xml" href="kite-bank-mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Unbounded:wght@500..600&display=swap">
+<style>
+  :root{--coral:#FF5A36;--ink:#0E1A2B;--paper:#F7F4EE;--muted:#545E6F}
+  body{margin:0;padding:40px;background:var(--paper);color:var(--ink);font:400 15px/1.5 Manrope,sans-serif}
+  h1{font:600 28px/1.2 Unbounded,sans-serif;margin:0 0 6px}
+  h2{font:600 16px/1.3 Unbounded,sans-serif;margin:28px 0 12px}
+  p{color:var(--muted);margin:0 0 8px;max-width:760px}
+  .row{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .tile{display:grid;place-items:center;border-radius:12px;width:160px;height:160px}
+  .light{background:var(--paper);border:1px solid #E3E6EC}.white{background:#fff;border:1px solid #E3E6EC}.dark{background:var(--ink)}
+  .app{width:96px;height:96px;border-radius:22px}
+  .lockup{display:flex;align-items:center;gap:14px;padding:20px 28px;border-radius:12px}
+  .word{font:600 30px/1 Unbounded,sans-serif;letter-spacing:-.02em}
+  .word span{font:500 30px/1 Manrope,sans-serif;letter-spacing:0;opacity:.7;margin-left:.25em}
+  code{font:13px/1.4 ui-monospace,monospace;background:#fff;padding:2px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Kite Bank — логотип</h1>
+<p>Повітряний змій усередині монети. Палітра бренду Kite: coral <code>#FF5A36</code>, ink <code>#0E1A2B</code>; шрифти напису — Unbounded 600 + Manrope 500.</p>
+
+<h2>Знак</h2>
+<p><code>kite-bank-mark.svg</code> — для світлих фонів; <code>kite-bank-mark-on-dark.svg</code> — для темних (монета світліша за ink, щоб не зливалась із фоном).</p>
+<div class="row">
+  <div class="tile light"><img src="kite-bank-mark.svg" width="112" height="112" alt=""></div>
+  <div class="tile white"><img src="kite-bank-mark.svg" width="112" height="112" alt=""></div>
+  <div class="tile dark"><img src="kite-bank-mark-on-dark.svg" width="112" height="112" alt=""></div>
+  <div class="tile app dark"><img src="kite-bank-mark-on-dark.svg" width="64" height="64" alt=""></div>
+  <div class="tile app white"><img src="kite-bank-mark.svg" width="64" height="64" alt=""></div>
+  <div class="row" style="gap:10px"><img src="kite-bank-mark.svg" width="32" alt=""><img src="kite-bank-mark.svg" width="24" alt=""><img src="kite-bank-mark.svg" width="16" alt=""></div>
+</div>
+
+<h2>Знак + напис</h2>
+<div class="row">
+  <div class="lockup light"><img src="kite-bank-mark.svg" width="44" alt=""><div class="word">Kite<span>Bank</span></div></div>
+  <div class="lockup dark" style="color:#fff"><img src="kite-bank-mark-on-dark.svg" width="44" alt=""><div class="word">Kite<span>Bank</span></div></div>
+</div>
+
+<h2>Правила</h2>
+<p>Вільне поле навколо знака — не менше чверті його діаметра. Мінімальний розмір — 16 px. Не змінювати кольори, не повертати ромб, не прибирати монету: без неї це знак поштового Kite.</p>
+</body>
+</html>
